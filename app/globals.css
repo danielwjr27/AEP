@@ -578,3 +578,1333 @@ a.botao:hover {
     text-align: left;
   }
 }
+.matriz-container {
+  width: 100%;
+  overflow-x: auto;
+  margin: 25px 0;
+}
+
+.matriz-tabela {
+  width: 100%;
+  min-width: 850px;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.matriz-tabela th,
+.matriz-tabela td {
+  padding: 14px 8px;
+  border: 1px solid #ffffff;
+  text-align: center;
+  vertical-align: middle;
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+.matriz-tabela thead th {
+  background: #123d67;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.matriz-tabela tbody th {
+  width: 120px;
+  background: #e7edf2;
+  color: #17202a;
+}
+
+.aceitavel {
+  background: #d9ead3;
+  color: #216e1f;
+}
+
+.moderado {
+  background: #fff2cc;
+  color: #806000;
+}
+
+.substancial {
+  background: #fce4d6;
+  color: #9e480e;
+}
+
+.critico {
+  background: #f4cccc;
+  color: #990000;
+}
+
+.matriz-tabela td {
+  font-weight: 700;
+}
+
+.celula-selecionada {
+  outline: 4px solid #123d67;
+  outline-offset: -4px;
+  box-shadow: inset 0 0 0 2px #ffffff;
+}
+
+.resultado-matriz {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin: 25px 0;
+  padding: 20px;
+  border-radius: 8px;
+}
+
+.resultado-matriz span {
+  font-weight: 600;
+}
+
+.resultado-matriz strong {
+  font-size: 26px;
+}
+
+.criterio-matriz {
+  margin: 20px 0 30px;
+  padding: 20px;
+  border-left: 5px solid #123d67;
+  background: #f4f7f9;
+}
+
+.criterio-matriz h3 {
+  margin-top: 0;
+  color: #123d67;
+}
+
+.criterio-matriz p {
+  margin-bottom: 0;
+  line-height: 1.6;
+}
+
+.legenda-matriz {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin: 20px 0 30px;
+}
+
+.legenda-matriz div {
+  display: flex;
+  min-height: 80px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.legenda-matriz span {
+  font-size: 12px;
+}
+
+@media (max-width: 700px) {
+  .legenda-matriz {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .resultado-matriz {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media print {
+  .cabecalho .acoes,
+  .acoes {
+    display: none !important;
+  }
+
+  .card {
+    box-shadow: none;
+  }
+
+  .matriz-container {
+    overflow: visible;
+  }
+
+  .matriz-tabela {
+    min-width: 0;
+  }
+
+  .matriz-tabela th,
+  .matriz-tabela td {
+    padding: 8px 4px;
+    font-size: 10px;
+  }
+}
+.dashboard-navegacao {
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+
+.badge-nivel {
+  display: inline-block;
+  padding: 5px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.badge-nivel.nivel-aceitavel {
+  background-color: #d9ead3;
+  color: #216e1f;
+}
+
+.badge-nivel.nivel-moderado {
+  background-color: #fff2cc;
+  color: #806000;
+}
+
+.badge-nivel.nivel-substancial {
+  background-color: #fce4d6;
+  color: #9e480e;
+}
+
+.badge-nivel.nivel-critico {
+  background-color: #f4cccc;
+  color: #990000;
+}
+.populacao-secao {
+  margin-top: 36px;
+  padding-top: 24px;
+  border-top: 1px solid #dce3e8;
+}
+
+.populacao-lista {
+  display: grid;
+  gap: 16px;
+}
+
+.populacao-item {
+  padding: 16px;
+  border: 1px solid #dce3e8;
+  border-radius: 8px;
+  background-color: #f8fafc;
+}
+
+.populacao-cabecalho {
+  display: grid;
+  grid-template-columns: 1fr 100px;
+  align-items: end;
+  gap: 20px;
+}
+
+.populacao-cabecalho strong {
+  padding-bottom: 12px;
+  color: #123d67;
+  font-size: 18px;
+  text-align: right;
+}
+
+.barra-fundo {
+  width: 100%;
+  height: 12px;
+  margin-top: 10px;
+  overflow: hidden;
+  border-radius: 8px;
+  background-color: #e1e8ee;
+}
+
+.barra-progresso {
+  height: 100%;
+  border-radius: 8px;
+  background-color: #1976a8;
+  transition: width 0.3s ease;
+}
+
+.total-grupo {
+  margin-top: 16px;
+  color: #53616d;
+}
+
+.mensagem-erro {
+  margin-top: 10px;
+  color: #a61b1b;
+  font-weight: 600;
+}
+
+.aviso-dashboard {
+  margin: 20px 0;
+  padding: 16px;
+  border-left: 4px solid #e4a11b;
+  background-color: #fff8e1;
+  color: #5f4b13;
+}
+
+.aviso-dashboard p {
+  margin-bottom: 8px;
+}
+
+.aviso-dashboard p:last-child {
+  margin-bottom: 0;
+}
+
+@media (max-width: 700px) {
+  .populacao-cabecalho {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+
+  .populacao-cabecalho strong {
+    padding-bottom: 0;
+    text-align: left;
+  }
+}
+.relatorio-container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.relatorio-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.relatorio-documento {
+  background: #ffffff;
+  color: #17202a;
+}
+
+.capa-relatorio {
+  min-height: 850px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 40px;
+  border: 1px solid #d8dee4;
+  text-align: center;
+  page-break-after: always;
+}
+
+.marca-relatorio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 80px;
+  color: #174f80;
+}
+
+.marca-relatorio strong {
+  font-size: 64px;
+  line-height: 0.8;
+}
+
+.marca-relatorio span {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 3px;
+}
+
+.capa-relatorio h1 {
+  margin-bottom: 36px;
+  color: #123d67;
+  font-size: 30px;
+  line-height: 1.3;
+}
+
+.capa-relatorio h2 {
+  max-width: 700px;
+  margin-bottom: 24px;
+  font-size: 22px;
+}
+
+.capa-relatorio p {
+  margin: 4px 0;
+  font-size: 18px;
+}
+
+.marca-empresa {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 100px;
+  color: #123d67;
+}
+
+.marca-empresa strong {
+  font-size: 48px;
+}
+
+.marca-empresa span {
+  font-size: 14px;
+  letter-spacing: 2px;
+}
+
+.pagina-relatorio {
+  padding: 40px 50px;
+  border: 1px solid #d8dee4;
+  page-break-before: always;
+}
+
+.pagina-relatorio:first-of-type {
+  page-break-before: auto;
+}
+
+.pagina-relatorio h2 {
+  margin-top: 30px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid #174f80;
+  color: #123d67;
+  font-size: 22px;
+}
+
+.pagina-relatorio h3 {
+  margin-top: 24px;
+  color: #174f80;
+  font-size: 17px;
+}
+
+.pagina-relatorio p {
+  line-height: 1.7;
+  text-align: justify;
+}
+
+.pagina-relatorio li {
+  margin-bottom: 8px;
+  line-height: 1.5;
+}
+
+.dados-relatorio {
+  padding: 16px 20px;
+  border-left: 4px solid #174f80;
+  background: #f5f8fa;
+}
+
+.dados-relatorio p {
+  margin: 8px 0;
+  text-align: left;
+}
+
+.tabela-container {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.tabela-relatorio {
+  width: 100%;
+  margin: 20px 0;
+  border-collapse: collapse;
+}
+
+.tabela-relatorio th,
+.tabela-relatorio td {
+  padding: 10px;
+  border: 1px solid #cdd6dd;
+  text-align: left;
+  vertical-align: top;
+  font-size: 13px;
+}
+
+.tabela-relatorio th {
+  background: #123d67;
+  color: #ffffff;
+}
+
+.risco-relatorio {
+  margin: 24px 0;
+  padding: 20px;
+  border: 1px solid #d8dee4;
+  border-radius: 8px;
+}
+
+.risco-relatorio h3 {
+  margin-top: 0;
+}
+
+.resultado-risco {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 18px 0;
+  padding: 16px;
+  border-radius: 6px;
+}
+
+.resultado-risco strong {
+  font-size: 18px;
+}
+
+.resultado-risco span {
+  line-height: 1.5;
+}
+
+.nivel-aceitavel {
+  background: #d9ead3;
+  color: #216e1f;
+}
+
+.nivel-moderado {
+  background: #fff2cc;
+  color: #806000;
+}
+
+.nivel-substancial {
+  background: #fce4d6;
+  color: #9e480e;
+}
+
+.nivel-critico {
+  background: #f4cccc;
+  color: #990000;
+}
+
+.indicadores-relatorio {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.indicador-relatorio {
+  display: flex;
+  min-height: 90px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.indicador-relatorio strong {
+  font-size: 28px;
+}
+
+.indicador-relatorio span {
+  font-size: 13px;
+}
+
+.aviso-relatorio {
+  margin: 20px 0;
+  padding: 16px;
+  border-left: 4px solid #d99b15;
+  background: #fff8e1;
+}
+
+.assinatura-relatorio {
+  margin-top: 80px;
+  text-align: center;
+}
+
+.assinatura-relatorio p {
+  text-align: center;
+}
+
+.assinatura-relatorio strong,
+.assinatura-relatorio span {
+  display: block;
+  margin-top: 8px;
+}
+
+.referencias-relatorio {
+  padding-left: 24px;
+}
+
+@media (max-width: 700px) {
+  .relatorio-container {
+    padding: 10px;
+  }
+
+  .pagina-relatorio {
+    padding: 24px 18px;
+  }
+
+  .capa-relatorio {
+    min-height: 700px;
+    padding: 30px 18px;
+  }
+
+  .capa-relatorio h1 {
+    font-size: 23px;
+  }
+
+  .indicadores-relatorio {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 15mm;
+  }
+
+  body {
+    background: #ffffff;
+  }
+
+  .relatorio-container {
+    max-width: none;
+    padding: 0;
+  }
+
+  .relatorio-acoes {
+    display: none !important;
+  }
+
+  .relatorio-documento {
+    width: 100%;
+  }
+
+  .capa-relatorio,
+  .pagina-relatorio {
+    border: 0;
+  }
+
+  .pagina-relatorio {
+    padding: 0;
+  }
+
+  .risco-relatorio {
+    break-inside: avoid;
+  }
+
+  .tabela-container {
+    overflow: visible;
+  }
+
+  .tabela-relatorio {
+    page-break-inside: avoid;
+  }
+}
+@media print {
+  @page {
+    size: A4;
+    margin: 18mm 15mm 18mm 15mm;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  .no-print,
+  nav,
+  button {
+    display: none !important;
+  }
+
+  .container {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .card,
+  .relatorio {
+    box-shadow: none !important;
+    border: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  h1,
+  h2,
+  h3 {
+    color: #000000 !important;
+    break-after: avoid;
+  }
+
+  section,
+  article {
+    break-inside: avoid;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  tr {
+    break-inside: avoid;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  ul,
+  p {
+    orphans: 3;
+    widows: 3;
+  }
+
+  .rodape-relatorio {
+    margin-top: 30px;
+    text-align: center;
+  }
+}
+/* =========================================================
+   RELATÓRIO AEP — impressão e exportação para PDF
+   ========================================================= */
+
+.relatorio {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.capa {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 60px 40px;
+  background: #ffffff;
+}
+
+.capa h1 {
+  max-width: 780px;
+  margin: 32px auto 20px;
+  font-size: 2.2rem;
+  line-height: 1.25;
+  text-transform: uppercase;
+}
+
+.capa h2 {
+  max-width: 760px;
+  margin: 0 auto 28px;
+  font-size: 1.25rem;
+}
+
+.logo-relatorio {
+  width: 92px;
+  height: 92px;
+  display: grid;
+  place-items: center;
+  border: 4px solid currentColor;
+  border-radius: 50%;
+  font-size: 3.5rem;
+  font-weight: 800;
+}
+
+.marca,
+.marca-final {
+  font-weight: 800;
+  letter-spacing: 0.18em;
+}
+
+.marca-final {
+  margin-top: 80px;
+}
+
+.pagina {
+  margin-top: 32px;
+}
+
+.risco {
+  margin: 24px 0;
+  padding: 20px;
+  border: 1px solid #d5dbe3;
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+.grade-risco {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 20px;
+}
+
+.nivel {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 5px;
+  font-weight: 700;
+}
+
+.nivel.moderado {
+  color: #7a4b00;
+  background: #fff0bd;
+}
+
+.nivel.substancial {
+  color: #8a1c1c;
+  background: #ffd8d8;
+}
+
+.nivel.critico {
+  color: #ffffff;
+  background: #b00020;
+}
+
+.nivel.aceitavel {
+  color: #155724;
+  background: #d4edda;
+}
+
+.assinatura {
+  margin-top: 80px;
+  text-align: center;
+}
+
+.rodape {
+  margin-top: 80px;
+  padding-top: 20px;
+  border-top: 1px solid #cbd5e1;
+  text-align: center;
+  font-size: 0.85rem;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 18mm 15mm 18mm 15mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  .no-print,
+  nav,
+  button {
+    display: none !important;
+  }
+
+  .container,
+  .relatorio,
+  .card {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+
+  .capa {
+    min-height: 245mm;
+    height: 245mm;
+    page-break-after: always;
+    break-after: page;
+  }
+
+  .pagina {
+    page-break-before: always;
+    break-before: page;
+  }
+
+  .pagina:first-of-type {
+    page-break-before: auto;
+    break-before: auto;
+  }
+
+  .risco,
+  table,
+  tr,
+  article {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  p,
+  li {
+    orphans: 3;
+    widows: 3;
+  }
+
+  a {
+    color: #000000 !important;
+    text-decoration: none !important;
+  }
+}
+
+/* Impressão profissional do relatório AEP */
+@media print {
+  @page {
+    size: A4;
+    margin: 16mm 14mm 18mm 14mm;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+    color: #111 !important;
+  }
+
+  .no-print,
+  button,
+  a {
+    display: none !important;
+  }
+
+  .container.relatorio {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .capa {
+    width: 100% !important;
+    min-height: 245mm !important;
+    height: 245mm !important;
+    display: flex !important;
+    page-break-after: always !important;
+    break-after: page !important;
+  }
+
+  .pagina {
+    width: 100% !important;
+    min-height: 245mm;
+    margin: 0 !important;
+    padding: 0 !important;
+    page-break-before: always !important;
+    break-before: page !important;
+  }
+
+  .pagina:first-of-type {
+    page-break-before: auto !important;
+    break-before: auto !important;
+  }
+
+  .risco,
+  table,
+  tr,
+  article,
+  .dados {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  h1,
+  h2,
+  h3 {
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+  }
+
+  p,
+  li {
+    orphans: 3;
+    widows: 3;
+  }
+
+  .tabela {
+    width: 100% !important;
+    border-collapse: collapse !important;
+  }
+
+  .tabela th,
+  .tabela td {
+    border: 1px solid #777 !important;
+    padding: 7px !important;
+    font-size: 10pt !important;
+  }
+
+  .rodape {
+    margin-top: 24mm !important;
+    border-top: 1px solid #777 !important;
+    font-size: 8pt !important;
+    text-align: center !important;
+  }
+
+  .assinatura {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    margin-top: 35mm !important;
+  }
+}
+@media screen {
+  .acoes.no-print {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    position: relative;
+    z-index: 10;
+  }
+
+  .acoes.no-print button {
+    pointer-events: auto !important;
+    cursor: pointer;
+  }
+}
+
+@media print {
+  .acoes.no-print {
+    display: none !important;
+  }
+}
+/* Botões visíveis normalmente na tela */
+@media screen {
+  .acoes.no-print {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    position: relative;
+    z-index: 100;
+  }
+
+  .acoes.no-print button {
+    display: inline-flex;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+}
+
+/* Controles não aparecem no PDF */
+@media print {
+  @page {
+    size: A4;
+    margin: 15mm 14mm 18mm;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  html,
+  body {
+    background: white !important;
+    color: #111 !important;
+  }
+
+  .relatorio {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .capa {
+    page-break-after: always !important;
+    break-after: page !important;
+  }
+
+  .pagina {
+    page-break-before: always !important;
+    break-before: page !important;
+  }
+
+  .pagina:first-of-type {
+    page-break-before: auto !important;
+    break-before: auto !important;
+  }
+
+  .risco,
+  .dados,
+  .assinatura,
+  table,
+  tr {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+}
+@media screen {
+  .acoes.no-print {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    position: relative;
+    z-index: 100;
+  }
+
+  .acoes.no-print button {
+    display: inline-flex;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 15mm 14mm 18mm;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+    color: #111 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .relatorio {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .capa {
+    page-break-after: always !important;
+    break-after: page !important;
+  }
+
+  .pagina {
+    page-break-before: always !important;
+    break-before: page !important;
+  }
+
+  .pagina:first-of-type {
+    page-break-before: auto !important;
+    break-before: auto !important;
+  }
+
+  .risco,
+  .dados,
+  .assinatura,
+  table,
+  tr {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+}
+/* Visualização normal */
+@media screen {
+  .acoes.no-print {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    position: relative;
+    z-index: 20;
+  }
+
+  .acoes.no-print button {
+    cursor: pointer;
+    pointer-events: auto;
+  }
+}
+
+/* Impressão do relatório */
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm 14mm 18mm 14mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+
+  .no-print,
+  .acoes {
+    display: none !important;
+  }
+
+  .relatorio {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .capa {
+    min-height: 245mm !important;
+    height: 245mm !important;
+    margin: 0 !important;
+    page-break-after: always !important;
+    break-after: page !important;
+  }
+
+  .pagina {
+    min-height: 245mm;
+    margin: 0 !important;
+    padding: 0 !important;
+    page-break-before: always !important;
+    break-before: page !important;
+  }
+
+  .pagina:first-of-type {
+    page-break-before: auto !important;
+    break-before: auto !important;
+  }
+
+  .risco,
+  .dados,
+  .assinatura,
+  table,
+  tr {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  h1,
+  h2,
+  h3 {
+    page-break-after: avoid !important;
+    break-after: avoid !important;
+  }
+
+  .rodape {
+    display: block !important;
+    margin-top: 18mm !important;
+    padding-top: 4mm !important;
+    border-top: 1px solid #888 !important;
+    text-align: center !important;
+    font-size: 8pt !important;
+  }
+}
+@media screen {
+  .acoes.no-print {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    position: relative;
+    z-index: 100;
+  }
+
+  .acoes.no-print button {
+    cursor: pointer;
+    pointer-events: auto;
+  }
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm 14mm 18mm;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+    color: #111 !important;
+  }
+
+  .no-print,
+  .acoes {
+    display: none !important;
+  }
+
+  .relatorio {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .capa,
+  .pagina {
+    box-sizing: border-box;
+    width: 100% !important;
+    min-height: 245mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    break-after: page !important;
+    page-break-after: always !important;
+  }
+
+  .pagina {
+    position: relative;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .conteudo-pagina {
+    padding-bottom: 25mm !important;
+  }
+
+  .rodape {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding-top: 4mm;
+    border-top: 1px solid #888;
+    text-align: center;
+    font-size: 8pt;
+  }
+
+  .numero-pagina {
+    position: absolute;
+    right: 0;
+    bottom: 14mm;
+    font-size: 9pt;
+  }
+
+  .risco,
+  .dados,
+  .assinatura,
+  table,
+  tr {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+}
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm 14mm 18mm;
+  }
+
+  .no-print,
+  .acoes {
+    display: none !important;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+    color: #111 !important;
+  }
+
+  .relatorio {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .capa,
+  .pagina {
+    box-sizing: border-box;
+    width: 100% !important;
+    min-height: 245mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    page-break-after: always !important;
+    break-after: page !important;
+  }
+
+  .pagina {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  .dados,
+  .risco,
+  .assinatura,
+  table,
+  tr {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  .rodape {
+    margin-top: 18mm !important;
+    padding-top: 4mm !important;
+    border-top: 1px solid #888 !important;
+    text-align: center !important;
+    font-size: 8pt !important;
+  }
+}

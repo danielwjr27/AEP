@@ -7,7 +7,16 @@ type GrupoPopulacao = {
   categorias: string[];
 };
 
-type DadosPopulacao = Record<string, Record<string, number>>;
+type DadosPopulacao = {
+  [grupo: string]: {
+    [categoria: string]: number;
+  };
+};
+
+type DadosSalvos = {
+  totalTrabalhadores: string;
+  dados: DadosPopulacao;
+};
 
 const grupos: GrupoPopulacao[] = [
   {
@@ -20,6 +29,7 @@ const grupos: GrupoPopulacao[] = [
       "51 anos ou mais",
     ],
   },
+
   {
     titulo: "Gêneros",
     categorias: [
@@ -29,6 +39,7 @@ const grupos: GrupoPopulacao[] = [
       "Não informado",
     ],
   },
+
   {
     titulo: "Tempo de trabalho",
     categorias: [
@@ -38,6 +49,7 @@ const grupos: GrupoPopulacao[] = [
       "Mais de 10 anos",
     ],
   },
+
   {
     titulo: "Grau de instrução",
     categorias: [
@@ -51,54 +63,80 @@ const grupos: GrupoPopulacao[] = [
   },
 ];
 
-function criarDadosIniciais(): DadosPopulacao {
-  const dados: DadosPopulacao = {};
+function criarDadosVazios(): DadosPopulacao {
+  const resultado: DadosPopulacao = {};
 
   grupos.forEach((grupo) => {
-    dados[grupo.titulo] = {};
+    resultado[grupo.titulo] = {};
 
     grupo.categorias.forEach((categoria) => {
-      dados[grupo.titulo][categoria] = 0;
+      resultado[grupo.titulo][categoria] = 0;
     });
   });
 
-  return dados;
+  return resultado;
+}
+
+function obterTotalDoGrupo(
+  dados: DadosPopulacao,
+  titulo: string
+): number {
+  const categorias = dados[titulo] || {};
+
+  return Object.values(categorias).reduce(
+    (total, quantidade) => {
+      return total + Number(quantidade || 0);
+    },
+    0
+  );
 }
 
 export default function PopulacaoPage() {
-  const [dados, setDados] = useState<DadosPopulacao>(
-    criarDadosIniciais()
-  );
-
   const [totalTrabalhadores, setTotalTrabalhadores] =
     useState("5");
+
+  const [dados, setDados] = useState<DadosPopulacao>(
+    criarDadosVazios()
+  );
 
   const [mensagem, setMensagem] = useState("");
 
   useEffect(() => {
-    const dadosSalvos = localStorage.getItem(
-      "aep-populacao"
-    );
-
-    if (!dadosSalvos) return;
-
     try {
-      const dadosArmazenados = JSON.parse(dadosSalvos);
-
-      setDados(
-        dadosArmazenados.dados || criarDadosIniciais()
+      const dadosSalvos = localStorage.getItem(
+        "aep-populacao"
       );
 
-      setTotalTrabalhadores(
-        dadosArmazenados.totalTrabalhadores || "5"
-      );
+      if (!dadosSalvos) {
+        return;
+      }
+
+      const dadosConvertidos = JSON.parse(
+        dadosSalvos
+      ) as DadosSalvos;
+
+      if (
+        dadosConvertidos &&
+        typeof dadosConvertidos === "object"
+      ) {
+        setTotalTrabalhadores(
+          dadosConvertidos.totalTrabalhadores || "5"
+        );
+
+        setDados({
+          ...criarDadosVazios(),
+          ...(dadosConvertidos.dados || {}),
+        });
+      }
     } catch {
-      setDados(criarDadosIniciais());
+      setMensagem(
+        "Não foi possível carregar os dados salvos."
+      );
     }
   }, []);
 
   function alterarQuantidade(
-    grupo: string,
+    titulo: string,
     categoria: string,
     valor: string
   ) {
@@ -106,8 +144,9 @@ export default function PopulacaoPage() {
 
     setDados((dadosAtuais) => ({
       ...dadosAtuais,
-      [grupo]: {
-        ...dadosAtuais[grupo],
+
+      [titulo]: {
+        ...dadosAtuais[titulo],
         [categoria]: numero,
       },
     }));
@@ -116,51 +155,60 @@ export default function PopulacaoPage() {
   function salvarDados() {
     const total = Number(totalTrabalhadores) || 0;
 
-    const somaPorGrupo = grupos.map((grupo) => {
-      return Object.values(dados[grupo.titulo]).reduce(
-        (totalAtual, quantidade) =>
-          totalAtual + quantidade,
-        0
-      );
-    });
-
-    const gruposPreenchidos = somaPorGrupo.filter(
-      (soma) => soma > 0
-    );
-
-    const possuiQuantidadeIncompatível =
-      gruposPreenchidos.some(
-        (soma) => soma !== total
-      );
-
-    if (
-      total > 0 &&
-      gruposPreenchidos.length > 0 &&
-      possuiQuantidadeIncompatível
-    ) {
+    if (total <= 0) {
       setMensagem(
-        "A soma de cada distribuição preenchida deve ser igual ao total de trabalhadores."
+        "Informe um total de trabalhadores maior que zero."
       );
+
       return;
     }
 
-    localStorage.setItem(
-      "aep-populacao",
-      JSON.stringify({
-        totalTrabalhadores,
-        dados,
-      })
+    const gruposPreenchidos = grupos.filter((grupo) => {
+      return obterTotalDoGrupo(dados, grupo.titulo) > 0;
+    });
+
+    const grupoInvalido = gruposPreenchidos.find(
+      (grupo) => {
+        const totalDoGrupo = obterTotalDoGrupo(
+          dados,
+          grupo.titulo
+        );
+
+        return totalDoGrupo !== total;
+      }
     );
 
-    setMensagem("Dados da população salvos com sucesso.");
+    if (grupoInvalido) {
+      const totalDoGrupo = obterTotalDoGrupo(
+        dados,
+        grupoInvalido.titulo
+      );
 
-    setTimeout(() => {
-      setMensagem("");
-    }, 3000);
+      setMensagem(
+        `A distribuição "${grupoInvalido.titulo}" possui ${totalDoGrupo} trabalhador(es), mas o total informado é ${total}.`
+      );
+
+      return;
+    }
+
+    const dadosParaSalvar: DadosSalvos = {
+      totalTrabalhadores: String(total),
+      dados,
+    };
+
+    localStorage.setItem(
+      "aep-populacao",
+      JSON.stringify(dadosParaSalvar)
+    );
+
+    setTotalTrabalhadores(String(total));
+    setMensagem(
+      "Dados da população salvos com sucesso."
+    );
   }
 
   function carregarExemplo() {
-    const exemplo = criarDadosIniciais();
+    const exemplo = criarDadosVazios();
 
     exemplo["Faixas etárias"]["21 a 30 anos"] = 2;
     exemplo["Faixas etárias"]["31 a 40 anos"] = 3;
@@ -172,25 +220,31 @@ export default function PopulacaoPage() {
 
     exemplo["Grau de instrução"]["Ensino médio"] = 5;
 
-    setDados(exemplo);
     setTotalTrabalhadores("5");
+    setDados(exemplo);
 
     setMensagem(
-      "Exemplo carregado. Substitua pelos dados reais da população."
+      "Exemplo carregado. Substitua pelos dados reais."
     );
   }
 
   function limparDados() {
     const confirmou = window.confirm(
-      "Deseja limpar todos os dados da população?"
+      "Deseja apagar todos os dados da população?"
     );
 
-    if (!confirmou) return;
+    if (!confirmou) {
+      return;
+    }
 
-    setDados(criarDadosIniciais());
-    setTotalTrabalhadores("");
+    const dadosVazios = criarDadosVazios();
+
+    setTotalTrabalhadores("5");
+    setDados(dadosVazios);
+
     localStorage.removeItem("aep-populacao");
-    setMensagem("Dados da população limpos.");
+
+    setMensagem("Dados da população apagados.");
   }
 
   return (
@@ -199,8 +253,10 @@ export default function PopulacaoPage() {
         <div className="cabecalho">
           <div>
             <h1>População Avaliada</h1>
+
             <p>
-              Distribuição dos trabalhadores do setor avaliado
+              Distribuição dos trabalhadores do setor
+              avaliado
             </p>
           </div>
 
@@ -220,123 +276,154 @@ export default function PopulacaoPage() {
             </a>
 
             <a
+              href="/checklist"
+              className="botao botao-secundario"
+            >
+              Checklist
+            </a>
+
+            <a
               href="/dashboard"
               className="botao botao-secundario"
             >
               Dashboard
             </a>
+
+            <a
+              href="/relatorio"
+              className="botao botao-secundario"
+            >
+              Relatório
+            </a>
           </div>
         </div>
 
         {mensagem && (
-          <div className="mensagem">{mensagem}</div>
+          <div className="mensagem">
+            {mensagem}
+          </div>
         )}
 
         <hr />
 
-        <h2>Dados gerais</h2>
+        <section>
+          <h2>Dados gerais</h2>
 
-        <label className="campo">
-          <span>Total de trabalhadores avaliados</span>
+          <label className="campo">
+            <span>
+              Total de trabalhadores avaliados
+            </span>
 
-          <input
-            type="number"
-            min="0"
-            value={totalTrabalhadores}
-            onChange={(evento) =>
-              setTotalTrabalhadores(evento.target.value)
-            }
-          />
-        </label>
+            <input
+              type="number"
+              min="1"
+              value={totalTrabalhadores}
+              onChange={(evento) =>
+                setTotalTrabalhadores(
+                  evento.target.value
+                )
+              }
+            />
+          </label>
 
-        <div className="aviso-dashboard">
-          <strong>Atenção:</strong>
-          <p>
-            A soma das categorias de cada distribuição deve
-            corresponder ao total de trabalhadores avaliados.
-          </p>
-        </div>
+          <div className="aviso-dashboard">
+            <strong>Orientação:</strong>
 
-        {grupos.map((grupo) => (
-          <section
-            key={grupo.titulo}
-            className="populacao-secao"
-          >
-            <h2>{grupo.titulo}</h2>
-
-            <div className="populacao-lista">
-              {grupo.categorias.map((categoria) => {
-                const quantidade =
-                  dados[grupo.titulo]?.[categoria] || 0;
-
-                const totalDoGrupo = Object.values(
-                  dados[grupo.titulo] || {}
-                ).reduce(
-                  (totalAtual, valor) =>
-                    totalAtual + valor,
-                  0
-                );
-
-                const percentual =
-                  totalDoGrupo > 0
-                    ? (quantidade / totalDoGrupo) * 100
-                    : 0;
-
-                return (
-                  <div
-                    key={categoria}
-                    className="populacao-item"
-                  >
-                    <div className="populacao-cabecalho">
-                      <label className="campo">
-                        <span>{categoria}</span>
-
-                        <input
-                          type="number"
-                          min="0"
-                          value={quantidade}
-                          onChange={(evento) =>
-                            alterarQuantidade(
-                              grupo.titulo,
-                              categoria,
-                              evento.target.value
-                            )
-                          }
-                        />
-                      </label>
-
-                      <strong>
-                        {percentual.toFixed(1)}%
-                      </strong>
-                    </div>
-
-                    <div className="barra-fundo">
-                      <div
-                        className="barra-progresso"
-                        style={{
-                          width: `${percentual}%`,
-                        }}
-                      />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
-            <p className="total-grupo">
-              Total informado:{" "}
-              <strong>
-                {Object.values(
-                  dados[grupo.titulo] || {}
-                ).reduce(
-                  (totalAtual, valor) =>
-                    totalAtual + valor,
-                  0
-                )}
-              </strong>
+            <p>
+              Preencha somente dados confirmados pelo
+              responsável pela avaliação. A soma de cada
+              distribuição preenchida deve ser igual ao
+              total de trabalhadores avaliados.
             </p>
-          </section>
-        ))}
+
+            <p>
+              As categorias permanecem zeradas porque o
+              relatório de referência não apresenta essa
+              distribuição.
+            </p>
+          </div>
+        </section>
+
+        {grupos.map((grupo) => {
+          const totalDoGrupo = obterTotalDoGrupo(
+            dados,
+            grupo.titulo
+          );
+
+          return (
+            <section
+              key={grupo.titulo}
+              className="populacao-secao"
+            >
+              <h2>{grupo.titulo}</h2>
+
+              <div className="populacao-lista">
+                {grupo.categorias.map((categoria) => {
+                  const quantidade =
+                    dados[grupo.titulo]?.[categoria] || 0;
+
+                  const percentual =
+                    totalDoGrupo > 0
+                      ? (quantidade / totalDoGrupo) * 100
+                      : 0;
+
+                  return (
+                    <div
+                      key={categoria}
+                      className="populacao-item"
+                    >
+                      <div className="populacao-cabecalho">
+                        <label className="campo">
+                          <span>{categoria}</span>
+
+                          <input
+                            type="number"
+                            min="0"
+                            value={quantidade}
+                            onChange={(evento) =>
+                              alterarQuantidade(
+                                grupo.titulo,
+                                categoria,
+                                evento.target.value
+                              )
+                            }
+                          />
+                        </label>
+
+                        <strong>
+                          {percentual.toFixed(1)}%
+                        </strong>
+                      </div>
+
+                      <div className="barra-fundo">
+                        <div
+                          className="barra-progresso"
+                          style={{
+                            width: `${percentual}%`,
+                          }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <p className="total-grupo">
+                Total informado nesta distribuição:{" "}
+                <strong>{totalDoGrupo}</strong>
+              </p>
+
+              {totalDoGrupo > 0 &&
+                totalDoGrupo !==
+                  Number(totalTrabalhadores) && (
+                  <p className="mensagem-erro">
+                    A soma desta distribuição deve ser{" "}
+                    {totalTrabalhadores}.
+                  </p>
+                )}
+            </section>
+          );
+        })}
 
         <div className="acoes">
           <button

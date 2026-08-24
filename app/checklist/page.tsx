@@ -1,24 +1,30 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+
+type NivelRisco =
+  | "ACEITÁVEL"
+  | "MODERADO"
+  | "SUBSTANCIAL"
+  | "CRÍTICO";
 
 type Probabilidade =
-  | "MUITO_BAIXA"
-  | "BAIXA"
-  | "MODERADA"
-  | "ALTA"
-  | "CRITICA";
+  | "Muito baixa"
+  | "Baixa"
+  | "Moderada"
+  | "Alta"
+  | "Crítica";
 
 type Severidade =
-  | "SEM_QUEIXAS"
-  | "DANO_LEVE"
-  | "TRATAMENTO_MEDICO"
-  | "DOR_CRONICA"
-  | "INCAPACIDADE_PERMANENTE";
+  | "Sem queixas"
+  | "Dano leve"
+  | "Tratamento médico"
+  | "Dor crônica"
+  | "Incapacidade permanente";
 
 type Grupo = keyof typeof grupos;
 
-type RegistroChecklist = {
+type ItemChecklist = {
   id: number;
   grupo: string;
   fator: string;
@@ -30,14 +36,14 @@ type RegistroChecklist = {
   verbalizacao: string;
   probabilidade: Probabilidade;
   severidade: Severidade;
-  nivel: string;
+  nivel: NivelRisco;
   prioridade: string;
   observacoes: string;
   data: string;
 };
 
 const grupos = {
-  "Biomecânicos": [
+  Biomecânicos: [
     "Postura sentada prolongada",
     "Flexão cervical",
     "Movimentos repetitivos de punhos e dedos",
@@ -47,6 +53,7 @@ const grupos = {
     "Exigência de força",
     "Movimentação manual de cargas",
   ],
+
   "Mobiliário e equipamentos": [
     "Mobiliário sem regulagem",
     "Cadeira sem apoio lombar adequado",
@@ -55,6 +62,7 @@ const grupos = {
     "Alcance além da zona confortável",
     "Equipamento inadequado",
   ],
+
   "Organização do trabalho": [
     "Monotonia",
     "Pausas insuficientes",
@@ -63,6 +71,7 @@ const grupos = {
     "Tarefa fragmentada ou repetitiva",
     "Baixa variabilidade operacional",
   ],
+
   "Fatores cognitivos e psicossociais": [
     "Exigência de concentração",
     "Atenção visual contínua",
@@ -71,7 +80,8 @@ const grupos = {
     "Fadiga mental",
     "Exigência de memória",
   ],
-  "Ambientais": [
+
+  Ambientais: [
     "Iluminação inadequada",
     "Reflexos ou ofuscamento",
     "Desconforto térmico",
@@ -83,102 +93,141 @@ const grupos = {
 
 const matriz: Record<
   Probabilidade,
-  Record<Severidade, string>
+  Record<Severidade, NivelRisco>
 > = {
-  CRITICA: {
-    SEM_QUEIXAS: "SUBSTANCIAL",
-    DANO_LEVE: "SUBSTANCIAL",
-    TRATAMENTO_MEDICO: "CRÍTICO",
-    DOR_CRONICA: "CRÍTICO",
-    INCAPACIDADE_PERMANENTE: "CRÍTICO",
+  "Muito baixa": {
+    "Sem queixas": "ACEITÁVEL",
+    "Dano leve": "ACEITÁVEL",
+    "Tratamento médico": "MODERADO",
+    "Dor crônica": "MODERADO",
+    "Incapacidade permanente": "MODERADO",
   },
-  ALTA: {
-    SEM_QUEIXAS: "MODERADO",
-    DANO_LEVE: "SUBSTANCIAL",
-    TRATAMENTO_MEDICO: "SUBSTANCIAL",
-    DOR_CRONICA: "CRÍTICO",
-    INCAPACIDADE_PERMANENTE: "CRÍTICO",
+
+  Baixa: {
+    "Sem queixas": "ACEITÁVEL",
+    "Dano leve": "ACEITÁVEL",
+    "Tratamento médico": "MODERADO",
+    "Dor crônica": "SUBSTANCIAL",
+    "Incapacidade permanente": "SUBSTANCIAL",
   },
-  MODERADA: {
-    SEM_QUEIXAS: "ACEITÁVEL",
-    DANO_LEVE: "MODERADO",
-    TRATAMENTO_MEDICO: "SUBSTANCIAL",
-    DOR_CRONICA: "CRÍTICO",
-    INCAPACIDADE_PERMANENTE: "CRÍTICO",
+
+  Moderada: {
+    "Sem queixas": "ACEITÁVEL",
+    "Dano leve": "MODERADO",
+    "Tratamento médico": "SUBSTANCIAL",
+    "Dor crônica": "CRÍTICO",
+    "Incapacidade permanente": "CRÍTICO",
   },
-  BAIXA: {
-    SEM_QUEIXAS: "ACEITÁVEL",
-    DANO_LEVE: "ACEITÁVEL",
-    TRATAMENTO_MEDICO: "MODERADO",
-    DOR_CRONICA: "SUBSTANCIAL",
-    INCAPACIDADE_PERMANENTE: "SUBSTANCIAL",
+
+  Alta: {
+    "Sem queixas": "MODERADO",
+    "Dano leve": "SUBSTANCIAL",
+    "Tratamento médico": "SUBSTANCIAL",
+    "Dor crônica": "CRÍTICO",
+    "Incapacidade permanente": "CRÍTICO",
   },
-  MUITO_BAIXA: {
-    SEM_QUEIXAS: "ACEITÁVEL",
-    DANO_LEVE: "ACEITÁVEL",
-    TRATAMENTO_MEDICO: "MODERADO",
-    DOR_CRONICA: "MODERADO",
-    INCAPACIDADE_PERMANENTE: "MODERADO",
+
+  Crítica: {
+    "Sem queixas": "SUBSTANCIAL",
+    "Dano leve": "SUBSTANCIAL",
+    "Tratamento médico": "CRÍTICO",
+    "Dor crônica": "CRÍTICO",
+    "Incapacidade permanente": "CRÍTICO",
   },
 };
 
-const nomesProbabilidade: Record<
-  Probabilidade,
-  string
-> = {
-  MUITO_BAIXA: "Muito baixa",
-  BAIXA: "Baixa",
-  MODERADA: "Moderada",
-  ALTA: "Alta",
-  CRITICA: "Crítica",
+const prioridades: Record<NivelRisco, string> = {
+  "ACEITÁVEL":
+    "Monitorar. Não requer controle adicional a princípio, mas pode haver alguma melhoria a partir da verbalização do trabalhador.",
+
+  "MODERADO":
+    "Requer controle adicional, se aplicável. Em médio prazo, implantar soluções já existentes ou realizar AET quando não houver solução óbvia.",
+
+  "SUBSTANCIAL":
+    "Controle adicional, se aplicável. Em curto prazo, implantar soluções já existentes ou realizar AET quando não houver solução óbvia.",
+
+  "CRÍTICO":
+    "Realizar AET, com ações imediatas.",
 };
 
-const nomesSeveridade: Record<Severidade, string> = {
-  SEM_QUEIXAS: "Sem queixas",
-  DANO_LEVE: "Incômodo, desconforto ou dano leve",
-  TRATAMENTO_MEDICO:
-    "Adoecimento com necessidade de tratamento médico",
-  DOR_CRONICA:
-    "Dor crônica, afastamento ou incapacidade temporária prolongada",
-  INCAPACIDADE_PERMANENTE:
-    "Incapacidade permanente ou sequelas",
+const classesNivel: Record<NivelRisco, string> = {
+  "ACEITÁVEL": "nivel-aceitavel",
+  "MODERADO": "nivel-moderado",
+  "SUBSTANCIAL": "nivel-substancial",
+  "CRÍTICO": "nivel-critico",
 };
 
-function obterPrioridade(nivel: string) {
-  switch (nivel) {
-    case "ACEITÁVEL":
-      return "Monitorar. Não requer controle adicional a princípio.";
+const listaProbabilidades: Probabilidade[] = [
+  "Muito baixa",
+  "Baixa",
+  "Moderada",
+  "Alta",
+  "Crítica",
+];
 
-    case "MODERADO":
-      return "Requer controle adicional, se aplicável. Em médio prazo, implantar soluções existentes ou realizar AET quando não houver solução óbvia.";
+const listaSeveridades: Severidade[] = [
+  "Sem queixas",
+  "Dano leve",
+  "Tratamento médico",
+  "Dor crônica",
+  "Incapacidade permanente",
+];
 
-    case "SUBSTANCIAL":
-      return "Controle adicional em curto prazo. Implantar soluções existentes ou realizar AET quando não houver solução óbvia.";
-
-    case "CRÍTICO":
-      return "Realizar AET e adotar ações imediatas.";
-
-    default:
-      return "";
-  }
+function obterTextoNivel(nivel: NivelRisco): string {
+  return nivel;
 }
 
-function classeNivel(nivel: string) {
-  switch (nivel) {
-    case "ACEITÁVEL":
-      return "nivel-aceitavel";
+function criarIdUnico(): number {
+  return Date.now() + Math.floor(Math.random() * 1000000);
+}
 
-    case "MODERADO":
-      return "nivel-moderado";
+function carregarItensSalvos(): ItemChecklist[] {
+  try {
+    const dados = localStorage.getItem("aep-checklists");
 
-    case "SUBSTANCIAL":
-      return "nivel-substancial";
+    if (!dados) {
+      return [];
+    }
 
-    case "CRÍTICO":
-      return "nivel-critico";
+    const listaDesconhecida: unknown = JSON.parse(dados);
 
-    default:
-      return "";
+    if (!Array.isArray(listaDesconhecida)) {
+      return [];
+    }
+
+    return listaDesconhecida.map(
+      (item: Partial<ItemChecklist>, indice: number) => {
+        return {
+          id:
+            typeof item.id === "number"
+              ? item.id + indice
+              : criarIdUnico() + indice,
+
+          grupo: item.grupo || "",
+          fator: item.fator || "",
+          identificado: item.identificado || "Sim",
+          intensidade: item.intensidade || "Moderada",
+          frequencia:
+            item.frequencia ||
+            "Diário, superior a 4 horas",
+          queixas: item.queixas || "Sem queixas",
+          controles:
+            item.controles ||
+            "Presentes, porém ineficazes",
+          verbalizacao: item.verbalizacao || "",
+          probabilidade:
+            item.probabilidade || "Alta",
+          severidade:
+            item.severidade || "Sem queixas",
+          nivel: item.nivel || "MODERADO",
+          prioridade: item.prioridade || "",
+          observacoes: item.observacoes || "",
+          data: item.data || new Date().toISOString(),
+        };
+      }
+    );
+  } catch {
+    return [];
   }
 }
 
@@ -187,46 +236,72 @@ export default function ChecklistPage() {
     useState<Grupo>("Biomecânicos");
 
   const [fator, setFator] = useState("");
-  const [identificado, setIdentificado] = useState("Sim");
-  const [intensidade, setIntensidade] = useState("Moderada");
+
+  const [identificado, setIdentificado] =
+    useState("Sim");
+
+  const [intensidade, setIntensidade] =
+    useState("Moderada");
+
   const [frequencia, setFrequencia] = useState(
     "Diário, superior a 4 horas"
   );
-  const [queixas, setQueixas] = useState("Sem queixas");
+
+  const [queixas, setQueixas] =
+    useState<Severidade>("Sem queixas");
+
   const [controles, setControles] = useState(
     "Presentes, porém ineficazes"
   );
-  const [verbalizacao, setVerbalizacao] = useState("");
+
+  const [verbalizacao, setVerbalizacao] =
+    useState("");
+
   const [probabilidade, setProbabilidade] =
-    useState<Probabilidade>("ALTA");
+    useState<Probabilidade>("Alta");
+
   const [severidade, setSeveridade] =
-    useState<Severidade>("SEM_QUEIXAS");
-  const [observacoes, setObservacoes] = useState("");
-  const [mensagem, setMensagem] = useState("");
-  const [registros, setRegistros] = useState<
-    RegistroChecklist[]
+    useState<Severidade>("Sem queixas");
+
+  const [observacoes, setObservacoes] =
+    useState("");
+
+  const [itens, setItens] = useState<
+    ItemChecklist[]
   >([]);
 
-  const nivel = useMemo(
-    () => matriz[probabilidade][severidade],
-    [probabilidade, severidade]
-  );
+  const [mensagem, setMensagem] =
+    useState("");
 
-  const prioridade = useMemo(
-    () => obterPrioridade(nivel),
-    [nivel]
-  );
+  const nivel = useMemo(() => {
+    return matriz[probabilidade][severidade];
+  }, [probabilidade, severidade]);
+
+  useEffect(() => {
+    const itensSalvos = carregarItensSalvos();
+    setItens(itensSalvos);
+  }, []);
+
+  function salvarItens(lista: ItemChecklist[]) {
+    localStorage.setItem(
+      "aep-checklists",
+      JSON.stringify(lista)
+    );
+
+    setItens(lista);
+  }
 
   function salvarItem() {
-    if (!fator.trim()) {
+    if (!fator) {
       setMensagem(
         "Selecione um fator de risco antes de salvar."
       );
+
       return;
     }
 
-    const novoRegistro: RegistroChecklist = {
-      id: Date.now(),
+    const novoItem: ItemChecklist = {
+      id: criarIdUnico(),
       grupo,
       fator,
       identificado,
@@ -238,102 +313,71 @@ export default function ChecklistPage() {
       probabilidade,
       severidade,
       nivel,
-      prioridade,
+      prioridade: prioridades[nivel],
       observacoes,
       data: new Date().toISOString(),
     };
 
-    let registrosExistentes: RegistroChecklist[] = [];
+    const listaAtualizada = [...itens, novoItem];
 
-    try {
-      const dadosSalvos = localStorage.getItem(
-        "aep-checklists"
-      );
+    salvarItens(listaAtualizada);
 
-      if (dadosSalvos) {
-        registrosExistentes = JSON.parse(dadosSalvos);
-      }
-    } catch {
-      registrosExistentes = [];
-    }
+    setFator("");
+    setVerbalizacao("");
+    setObservacoes("");
+    setMensagem("Item salvo com sucesso.");
+  }
 
-    const listaAtualizada = [
-      ...registrosExistentes,
-      novoRegistro,
-    ];
-
-    localStorage.setItem(
-      "aep-checklists",
-      JSON.stringify(listaAtualizada)
+  function removerItem(id: number) {
+    const listaAtualizada = itens.filter(
+      (item) => item.id !== id
     );
 
-    setRegistros(listaAtualizada);
-    setMensagem("Item do checklist salvo com sucesso.");
-    limparCampos(false);
+    salvarItens(listaAtualizada);
+    setMensagem("Item removido com sucesso.");
   }
 
-  function carregarRegistros() {
-    try {
-      const dadosSalvos = localStorage.getItem(
-        "aep-checklists"
-      );
-
-      if (!dadosSalvos) {
-        setMensagem("Nenhum item salvo neste navegador.");
-        return;
-      }
-
-      setRegistros(JSON.parse(dadosSalvos));
-      setMensagem("Itens salvos carregados.");
-    } catch {
-      setMensagem("Não foi possível carregar os itens salvos.");
-    }
+  function limparCampos() {
+    setFator("");
+    setIdentificado("Sim");
+    setIntensidade("Moderada");
+    setFrequencia("Diário, superior a 4 horas");
+    setQueixas("Sem queixas");
+    setControles("Presentes, porém ineficazes");
+    setVerbalizacao("");
+    setProbabilidade("Alta");
+    setSeveridade("Sem queixas");
+    setObservacoes("");
+    setMensagem("Campos limpos.");
   }
 
-  function removerRegistro(id: number) {
+  function limparTodosOsItens() {
     const confirmou = window.confirm(
-      "Deseja remover este item do checklist?"
+      "Deseja apagar todos os itens salvos?"
     );
 
     if (!confirmou) {
       return;
     }
 
-    const listaAtualizada = registros.filter(
-      (registro) => registro.id !== id
-    );
-
-    localStorage.setItem(
-      "aep-checklists",
-      JSON.stringify(listaAtualizada)
-    );
-
-    setRegistros(listaAtualizada);
-    setMensagem("Item removido.");
-  }
-
-  function limparCampos(exibirMensagem = true) {
-    setFator("");
-    setVerbalizacao("");
-    setObservacoes("");
-
-    if (exibirMensagem) {
-      setMensagem("Campos complementares limpos.");
-    }
+    localStorage.removeItem("aep-checklists");
+    setItens([]);
+    setMensagem("Todos os itens foram removidos.");
   }
 
   return (
     <main className="container">
       <section className="card">
-        <div className="cabecalho">
+        <header className="cabecalho">
           <div>
             <h1>Checklist da AEP</h1>
+
             <p>
               Avaliação dos fatores de risco ergonômico
             </p>
           </div>
 
-          <div className="acoes">
+          <nav className="acoes">
             <a
               href="/"
               className="botao botao-secundario"
@@ -342,51 +386,64 @@ export default function ChecklistPage() {
             </a>
 
             <a
-              href="/caracterizacao"
+              href="/populacao"
               className="botao botao-secundario"
             >
-              Caracterização
+              População
             </a>
 
             <a
-              href="/plano-acao"
+              href="/dashboard"
               className="botao botao-secundario"
             >
-              Plano de ação
+              Dashboard
             </a>
-          </div>
-        </div>
+
+            <a
+              href="/relatorio"
+              className="botao botao-secundario"
+            >
+              Relatório
+            </a>
+          </nav>
+        </header>
 
         {mensagem && (
-          <div className="mensagem">{mensagem}</div>
+          <div className="mensagem">
+            {mensagem}
+          </div>
         )}
 
         <hr />
 
-        <h2>1. Grupo de fatores</h2>
+        <h2>1. Identificação do fator</h2>
 
         <label className="campo">
-          <span>Grupo avaliado</span>
+          <span>Grupo de fatores</span>
 
           <select
             value={grupo}
             onChange={(evento) => {
-              setGrupo(evento.target.value as Grupo);
+              const novoGrupo =
+                evento.target.value as Grupo;
+
+              setGrupo(novoGrupo);
               setFator("");
             }}
           >
             {Object.keys(grupos).map((nomeGrupo) => (
-              <option key={nomeGrupo} value={nomeGrupo}>
+              <option
+                key={nomeGrupo}
+                value={nomeGrupo}
+              >
                 {nomeGrupo}
               </option>
             ))}
           </select>
         </label>
 
-        <h2>2. Identificação do fator</h2>
-
         <label className="campo">
-          <span>Fator de risco identificado *</span>
+          <span>Fator de risco *</span>
 
           <select
             value={fator}
@@ -398,9 +455,12 @@ export default function ChecklistPage() {
               Selecione um fator
             </option>
 
-            {grupos[grupo].map((item) => (
-              <option key={item} value={item}>
-                {item}
+            {grupos[grupo].map((nomeFator) => (
+              <option
+                key={nomeFator}
+                value={nomeFator}
+              >
+                {nomeFator}
               </option>
             ))}
           </select>
@@ -408,7 +468,7 @@ export default function ChecklistPage() {
 
         <div className="grade">
           <label className="campo">
-            <span>Foi identificado?</span>
+            <span>O fator foi identificado?</span>
 
             <select
               value={identificado}
@@ -416,8 +476,8 @@ export default function ChecklistPage() {
                 setIdentificado(evento.target.value)
               }
             >
-              <option>Sim</option>
-              <option>Não</option>
+              <option value="Sim">Sim</option>
+              <option value="Não">Não</option>
             </select>
           </label>
 
@@ -430,10 +490,10 @@ export default function ChecklistPage() {
                 setIntensidade(evento.target.value)
               }
             >
-              <option>Leve</option>
-              <option>Moderada</option>
-              <option>Alta</option>
-              <option>Crítica</option>
+              <option value="Leve">Leve</option>
+              <option value="Moderada">Moderada</option>
+              <option value="Alta">Alta</option>
+              <option value="Crítica">Crítica</option>
             </select>
           </label>
 
@@ -441,6 +501,7 @@ export default function ChecklistPage() {
             <span>Frequência e tempo de exposição</span>
 
             <input
+              type="text"
               value={frequencia}
               onChange={(evento) =>
                 setFrequencia(evento.target.value)
@@ -455,20 +516,16 @@ export default function ChecklistPage() {
             <select
               value={queixas}
               onChange={(evento) =>
-                setQueixas(evento.target.value)
+                setQueixas(
+                  evento.target.value as Severidade
+                )
               }
             >
-              <option>Sem queixas</option>
-              <option>
-                Incômodo, insatisfação ou desconforto
-              </option>
-              <option>
-                Necessidade de tratamento médico
-              </option>
-              <option>
-                Dor crônica ou afastamento
-              </option>
-              <option>Incapacidade permanente</option>
+              {listaSeveridades.map((item) => (
+                <option key={item} value={item}>
+                  {item}
+                </option>
+              ))}
             </select>
           </label>
 
@@ -481,16 +538,22 @@ export default function ChecklistPage() {
                 setControles(evento.target.value)
               }
             >
-              <option>Presentes e eficazes</option>
-              <option>
+              <option value="Presentes e eficazes">
+                Presentes e eficazes
+              </option>
+
+              <option value="Presentes, porém ineficazes">
                 Presentes, porém ineficazes
               </option>
-              <option>Não existem</option>
+
+              <option value="Não existem">
+                Não existem
+              </option>
             </select>
           </label>
         </div>
 
-        <label className="campo campo-largo">
+        <label className="campo">
           <span>Verbalização dos trabalhadores</span>
 
           <textarea
@@ -503,7 +566,9 @@ export default function ChecklistPage() {
           />
         </label>
 
-        <h2>3. Classificação do risco</h2>
+        <hr />
+
+        <h2>2. Classificação do risco</h2>
 
         <div className="grade">
           <label className="campo">
@@ -517,13 +582,11 @@ export default function ChecklistPage() {
                 )
               }
             >
-              <option value="MUITO_BAIXA">
-                Muito baixa
-              </option>
-              <option value="BAIXA">Baixa</option>
-              <option value="MODERADA">Moderada</option>
-              <option value="ALTA">Alta</option>
-              <option value="CRITICA">Crítica</option>
+              {listaProbabilidades.map((item) => (
+                <option key={item} value={item}>
+                  {item}
+                </option>
+              ))}
             </select>
           </label>
 
@@ -538,49 +601,32 @@ export default function ChecklistPage() {
                 )
               }
             >
-              <option value="SEM_QUEIXAS">
-                Sem queixas
-              </option>
-              <option value="DANO_LEVE">
-                Incômodo, desconforto ou dano leve
-              </option>
-              <option value="TRATAMENTO_MEDICO">
-                Adoecimento com necessidade de tratamento médico
-              </option>
-              <option value="DOR_CRONICA">
-                Dor crônica ou afastamento
-              </option>
-              <option value="INCAPACIDADE_PERMANENTE">
-                Incapacidade permanente
-              </option>
+              {listaSeveridades.map((item) => (
+                <option key={item} value={item}>
+                  {item}
+                </option>
+              ))}
             </select>
           </label>
         </div>
 
-        <div className={`resumo ${classeNivel(nivel)}`}>
+        <section
+          className={`resumo ${classesNivel[nivel]}`}
+        >
           <h2>Resultado automático</h2>
 
           <p>
-            <strong>Nível de risco:</strong> {nivel}
-          </p>
-
-          <p>
-            <strong>Probabilidade:</strong>{" "}
-            {nomesProbabilidade[probabilidade]}
-          </p>
-
-          <p>
-            <strong>Severidade:</strong>{" "}
-            {nomesSeveridade[severidade]}
+            <strong>Nível de risco:</strong>{" "}
+            {obterTextoNivel(nivel)}
           </p>
 
           <p>
             <strong>Prioridade de ação:</strong>{" "}
-            {prioridade}
+            {prioridades[nivel]}
           </p>
-        </div>
+        </section>
 
-        <label className="campo campo-largo">
+        <label className="campo">
           <span>Observações técnicas</span>
 
           <textarea
@@ -589,7 +635,7 @@ export default function ChecklistPage() {
             onChange={(evento) =>
               setObservacoes(evento.target.value)
             }
-            placeholder="Descreva a situação observada, possíveis agravos e recomendações..."
+            placeholder="Descreva a situação observada e as recomendações..."
           />
         </label>
 
@@ -605,15 +651,7 @@ export default function ChecklistPage() {
           <button
             type="button"
             className="botao botao-secundario"
-            onClick={carregarRegistros}
-          >
-            Carregar itens salvos
-          </button>
-
-          <button
-            type="button"
-            className="botao botao-secundario"
-            onClick={() => limparCampos(true)}
+            onClick={limparCampos}
           >
             Limpar campos
           </button>
@@ -621,15 +659,28 @@ export default function ChecklistPage() {
 
         <hr />
 
-        <h2>4. Itens salvos</h2>
+        <div className="cabecalho">
+          <div>
+            <h2>3. Itens salvos</h2>
 
-        {registros.length === 0 ? (
-          <div className="resumo">
             <p>
-              Clique em “Carregar itens salvos” para consultar
-              os registros armazenados neste navegador.
+              Total de itens: {itens.length}
             </p>
           </div>
+
+          {itens.length > 0 && (
+            <button
+              type="button"
+              className="botao botao-perigo"
+              onClick={limparTodosOsItens}
+            >
+              Apagar todos
+            </button>
+          )}
+        </div>
+
+        {itens.length === 0 ? (
+          <p>Nenhum item salvo.</p>
         ) : (
           <div className="tabela-container">
             <table className="tabela">
@@ -640,40 +691,36 @@ export default function ChecklistPage() {
                   <th>Probabilidade</th>
                   <th>Severidade</th>
                   <th>Nível</th>
-                  <th>Opção</th>
+                  <th>Ação</th>
                 </tr>
               </thead>
 
               <tbody>
-                {registros.map((registro) => (
-                  <tr key={registro.id}>
-                    <td>{registro.grupo}</td>
-                    <td>{registro.fator}</td>
-                    <td>
-                      {nomesProbabilidade[
-                        registro.probabilidade
-                      ] || registro.probabilidade}
-                    </td>
-                    <td>
-                      {nomesSeveridade[
-                        registro.severidade
-                      ] || registro.severidade}
-                    </td>
+                {itens.map((item, index) => (
+                  <tr key={`${item.id}-${item.fator}-${index}`}
+                  >
+                    <td>{item.grupo}</td>
+
+                    <td>{item.fator}</td>
+
+                    <td>{item.probabilidade}</td>
+
+                    <td>{item.severidade}</td>
+
                     <td>
                       <strong
-                        className={classeNivel(
-                          registro.nivel
-                        )}
+                        className={classesNivel[item.nivel]}
                       >
-                        {registro.nivel}
+                        {item.nivel}
                       </strong>
                     </td>
+
                     <td>
                       <button
                         type="button"
                         className="botao botao-perigo"
                         onClick={() =>
-                          removerRegistro(registro.id)
+                          removerItem(item.id)
                         }
                       >
                         Remover
