@@ -13,8 +13,13 @@ type DadosAvaliacao = {
   profissionalReferencia: string;
   cargoReferencia: string;
 
-  prestador: string;
-  cepPrestador: string;
+ prestador: string;
+cepPrestador: string;
+enderecoPrestador: string;
+cidadeUfPrestador: string;
+telefonePrestador: string;
+responsavelTecnico: string;
+registroProfissional: string;
 
   setor: string;
   ghe: string;
@@ -50,7 +55,12 @@ const dadosIniciais: DadosAvaliacao = {
   cargoReferencia: "",
 
   prestador: "",
-  cepPrestador: "",
+cepPrestador: "",
+enderecoPrestador: "",
+cidadeUfPrestador: "",
+telefonePrestador: "",
+responsavelTecnico: "",
+registroProfissional: "",
 
   setor: "",
   ghe: "",
@@ -117,7 +127,15 @@ export default function Home() {
       cargoReferencia: "Auxiliar de Produção",
 
       prestador: "QUALITY ENGENHARIA E CONSULTORIA LTDA",
-      cepPrestador: "63.040-602",
+cepPrestador: "63.040-602",
+enderecoPrestador:
+  "Avenida Prefeito Ailton Gomes de Alencar, 3006",
+cidadeUfPrestador:
+  "Lagoa Seca — Juazeiro do Norte/CE",
+telefonePrestador: "(88) 9.9215-7590",
+responsavelTecnico:
+  "Daniel Walker Almeida Marques Junior",
+registroProfissional: "CREA/CE 14378D",
 
       setor: "Produção",
       ghe: "5",
@@ -249,25 +267,65 @@ export default function Home() {
           />
         </div>
 
-        <h2>2. Dados do prestador de serviço</h2>
+<h2>2. Dados do prestador de serviço</h2>
 
-        <div className="grade">
-          <Campo
-            label="Razão Social do prestador"
-            value={dados.prestador}
-            onChange={(valor) =>
-              alterarCampo("prestador", valor)
-            }
-          />
+<div className="grade">
+  <Campo
+    label="Razão Social do prestador"
+    value={dados.prestador}
+    onChange={(valor) =>
+      alterarCampo("prestador", valor)
+    }
+  />
 
-          <Campo
-            label="CEP do prestador"
-            value={dados.cepPrestador}
-            onChange={(valor) =>
-              alterarCampo("cepPrestador", valor)
-            }
-          />
-        </div>
+  <Campo
+    label="CEP do prestador"
+    value={dados.cepPrestador}
+    onChange={(valor) =>
+      alterarCampo("cepPrestador", valor)
+    }
+  />
+
+  <Campo
+    label="Endereço do prestador"
+    value={dados.enderecoPrestador}
+    onChange={(valor) =>
+      alterarCampo("enderecoPrestador", valor)
+    }
+  />
+
+  <Campo
+    label="Cidade/UF"
+    value={dados.cidadeUfPrestador}
+    onChange={(valor) =>
+      alterarCampo("cidadeUfPrestador", valor)
+    }
+  />
+
+  <Campo
+    label="Telefone"
+    value={dados.telefonePrestador}
+    onChange={(valor) =>
+      alterarCampo("telefonePrestador", valor)
+    }
+  />
+
+  <Campo
+    label="Responsável técnico"
+    value={dados.responsavelTecnico}
+    onChange={(valor) =>
+      alterarCampo("responsavelTecnico", valor)
+    }
+  />
+
+  <Campo
+    label="Registro profissional"
+    value={dados.registroProfissional}
+    onChange={(valor) =>
+      alterarCampo("registroProfissional", valor)
+    }
+  />
+</div>
 
         <h2>3. Setor e função avaliados</h2>
 
