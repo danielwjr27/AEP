@@ -146,7 +146,7 @@ export default function DashboardPage() {
                 fill="#8884d8"
                 dataKey="value"
                 label={({ name, percent }) =>
-                  `${name} ${(percent * 100).toFixed(0)}%`
+                  const valor = item.percent ? item.percent * 100 : 0; // Verifica se existe, senão usa 0
                 }
               >
                 {dataTipoRisco.map((entry, index) => (
