@@ -167,3 +167,50 @@ h2 {
     padding: 22px;
   }
 }
+select {
+  appearance: auto;
+}
+
+a.botao {
+  text-decoration: none;
+  display: inline-block;
+}
+
+button:hover,
+a.botao:hover {
+  opacity: 0.88;
+}
+.tabela-container {
+  width: 100%;
+  overflow-x: auto;
+  margin-top: 20px;
+}
+
+.tabela {
+  width: 100%;
+  min-width: 900px;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.tabela th,
+.tabela td {
+  padding: 12px;
+  border: 1px solid #dce3e8;
+  text-align: left;
+  vertical-align: top;
+}
+
+.tabela th {
+  background: #123d67;
+  color: white;
+}
+
+.tabela tr:nth-child(even) {
+  background: #f7fafc;
+}
+
+.botao-perigo {
+  background: #fbe4e4;
+  color: #a12626;
+}
