@@ -145,9 +145,24 @@ export default function DashboardPage() {
                 outerRadius={80}
                 fill="#8884d8"
                 dataKey="value"
-                label={({ name, percent }) =>
-                  const valor = item.percent ? item.percent * 100 : 0; // Verifica se existe, senão usa 0
-                }
+                label={({ name, percent }) => { // Adicionado o bloco de função com chaves
+                  // 'percent' já vem como um número entre 0 e 1.
+                  // Multiplicamos por 100 para ter a porcentagem.
+                  const valorPercentual = percent ? (percent * 100).toFixed(0) : '0'; // Arredonda para inteiro
+
+                  // Retorna um elemento JSX para ser o label
+                  return (
+                    <text 
+                      x={0} // Posição X (ajuste conforme necessário)
+                      y={0} // Posição Y (ajuste conforme necessário)
+                      fill="#000" // Cor do texto
+                      textAnchor="middle" // Alinhamento do texto
+                      dominantBaseline="central" // Alinhamento vertical
+                    >
+                      {`${name}: ${valorPercentual}%`}
+                    </text>
+                  );
+                }}
               >
                 {dataTipoRisco.map((entry, index) => (
                   <Cell
